@@ -1,0 +1,371 @@
+/*
+  VOICE   : HUD de beat 'em up medieval, leitura em meio segundo no meio da luta.
+  IDEA    : peças de metal e pedra presas na borda da tela, como um painel de fliperama.
+  PICTURE : a própria tela da fase (fundo da taverna) com o HUD no canto inferior esquerdo.
+  COLOUR  : vermelho-sangue (vida), ouro (nível), azul arcano (habilidades) sobre ferro escuro.
+  TYPE    : Cinzel para o nome (gravado em pedra), Rubik para números (leitura rápida).
+  LAYOUT  : palco 16:9 que escala inteiro; tudo do HUD medido em cqw (% da largura do palco).
+*/
+
+/* ===================== 1. VARIÁVEIS ===================== */
+:root {
+  color-scheme: dark;
+  --fundo-pagina: #120F0D;
+  --texto: #F3E9DC;
+  --texto-suave: #B9AC9C;
+  --ferro: #1B1714;
+  --ferro-borda: #0A0807;
+
+  --vida: #C8141E;
+  --vida-escura: #6E070D;
+  --ouro: #F5B82E;
+  --ouro-escuro: #5A3A0A;
+  --azul: #1F7CFF;
+  --azul-escuro: #0B2A5C;
+  --azul-brilho: #8FD3FF;
+
+  --fonte-nome: "Cinzel", Georgia, serif;
+  --fonte-num: "Rubik", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+
+body {
+  margin: 0;
+  background: var(--fundo-pagina);
+  color: var(--texto);
+  font: 16px/1.5 var(--fonte-num);
+  overflow-x: clip;
+}
+
+/* ===================== 2. TOPO E PÁGINA ===================== */
+.topo {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
+  padding: 14px max(3vw, 16px) 10px;
+}
+.topo h1 { margin: 0; font: 900 clamp(20px, 2.4vw, 28px)/1.05 var(--fonte-nome); }
+.topo p  { margin: 0; color: var(--texto-suave); font-size: 14px; }
+
+main { padding: 0 max(3vw, 16px) 24px; }
+
+/* ===================== 3. PALCO 16:9 ===================== */
+.palco {
+  position: relative;
+  /* cabe inteiro na tela: limita pela largura OU pela altura disponível */
+  width: min(100%, calc((100svh - 190px) * 16 / 9));
+  min-width: min(100%, 320px);
+  aspect-ratio: 16 / 9;
+  margin-inline: auto;
+  background: #2a2420 url("../img/fundo.jpg") center / cover no-repeat;
+  border-radius: 8px;
+  overflow: hidden;
+  container-type: inline-size;   /* libera a unidade cqw para os filhos */
+  outline: none;
+  box-shadow: 0 0 0 1px #000, 0 18px 50px rgba(0,0,0,.55);
+}
+.palco:focus-visible { box-shadow: 0 0 0 3px var(--ouro), 0 18px 50px rgba(0,0,0,.55); }
+
+/* ===================== 4. HUD ===================== */
+/* --u é a "régua" do HUD: 1% da largura do palco. Em palco pequeno, o HUD cresce. */
+.palco > * { --u: 1cqw; }
+@container (max-width: 640px) { .palco > * { --u: 1.7cqw; } }
+
+.hud {
+  position: absolute;
+  left: calc(1.6 * var(--u)); bottom: calc(1.8 * var(--u));
+  display: flex; align-items: flex-end; gap: calc(1.4 * var(--u));
+  filter: drop-shadow(0 calc(.35 * var(--u)) calc(.4 * var(--u)) rgba(0,0,0,.6));
+}
+
+/* ---------- 4.1 Vida (círculo vermelho) ---------- */
+.vida {
+  position: relative;
+  width: calc(9.4 * var(--u)); aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #2b0a0c, #120304);
+  border: calc(.42 * var(--u)) solid var(--ferro-borda);
+  box-shadow:
+    0 0 0 calc(.3 * var(--u)) #E2262F,               /* anel vermelho (como no rascunho) */
+    0 0 0 calc(.55 * var(--u)) var(--ferro-borda),
+    inset 0 0 calc(1.2 * var(--u)) rgba(0,0,0,.9);
+  overflow: hidden;
+}
+.vida__liquido {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 100%;                        /* o JS muda essa altura */
+  background: linear-gradient(180deg, #FF3B3B 0%, var(--vida) 35%, var(--vida-escura) 100%);
+  transition: height .45s cubic-bezier(.3,.9,.3,1);
+}
+.vida__liquido::before {             /* superfície do líquido */
+  content: ""; position: absolute; left: -10%; right: -10%; top: -calc(.35 * var(--u)); height: calc(.8 * var(--u));
+  border-radius: 50%;
+  background: #FF6A5E; opacity: .8;
+}
+.vida__brilho {                      /* reflexo de vidro */
+  position: absolute; inset: 9% 22% 55% 14%;
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,0));
+  transform: rotate(-20deg);
+}
+.vida__texto {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font: 800 calc(2.1 * var(--u))/1 var(--fonte-num);
+  text-shadow: 0 calc(.15 * var(--u)) 0 rgba(0,0,0,.7);
+}
+.vida.is-critica { animation: pulso-vida 0.9s ease-in-out infinite; }
+.vida.is-tremendo { animation: tremer .35s linear; }
+
+/* ---------- 4.2 Nível (d20) ---------- */
+.nivel {
+  position: absolute;
+  left: calc(6.6 * var(--u)); bottom: -calc(.4 * var(--u));        /* encaixa no canto do círculo */
+  width: calc(4.6 * var(--u)); aspect-ratio: 1;
+}
+.nivel svg { width: 100%; height: 100%; display: block; }
+.d20__corpo  { fill: url(#ouro); stroke: var(--ouro-escuro); stroke-width: 4; stroke-linejoin: round; }
+.d20__face   { fill: #FFE896; stroke: var(--ouro-escuro); stroke-width: 2.5; stroke-linejoin: round; }
+.d20__aresta { fill: none; stroke: var(--ouro-escuro); stroke-width: 2.5; stroke-linecap: round; }
+.nivel__num {
+  position: absolute; left: 0; right: 0; top: 41%;
+  text-align: center;
+  font: 800 calc(1.45 * var(--u))/1 var(--fonte-num);
+  color: #3A2405;
+}
+.nivel.is-subiu svg { animation: girar-dado .7s cubic-bezier(.2,.8,.2,1); }
+.nivel.is-subiu::after {             /* explosão dourada */
+  content: ""; position: absolute; inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,226,122,.9), rgba(255,226,122,0) 65%);
+  animation: explodir .7s ease-out forwards;
+  pointer-events: none;
+}
+
+/* ---------- 4.3 Nome ---------- */
+.hud__direita { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding-left: calc(2 * var(--u)); }  /* espaço para o d20 */
+.nome {
+  display: inline-block;
+  margin: 0 0 calc(-.2 * var(--u)) calc(.6 * var(--u));
+  padding: calc(.45 * var(--u)) calc(1 * var(--u)) calc(.4 * var(--u));
+  background: var(--ferro);
+  border: calc(.2 * var(--u)) solid var(--ferro-borda);
+  border-bottom: 0;
+  border-radius: calc(.6 * var(--u)) calc(.6 * var(--u)) 0 0;
+  font: 900 calc(1.05 * var(--u))/1 var(--fonte-nome);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--texto);
+}
+
+/* ---------- 4.4 Habilidades (4 quadrados azuis) ---------- */
+.habilidades {
+  position: relative;
+  display: flex; gap: calc(.55 * var(--u));
+  margin: 0; padding: calc(.45 * var(--u));
+  list-style: none;
+  background: var(--ferro);
+  border: calc(.2 * var(--u)) solid var(--ferro-borda);
+  border-radius: calc(.6 * var(--u));
+}
+.habilidades li { position: relative; }
+
+.hab {
+  position: relative;
+  display: grid; place-items: center;
+  width: calc(3.9 * var(--u)); aspect-ratio: 1;
+  padding: 0;
+  border: calc(.2 * var(--u)) solid var(--azul-escuro);
+  border-radius: calc(.45 * var(--u));
+  background: linear-gradient(180deg, #4D9BFF 0%, var(--azul) 45%, #1158C9 100%);
+  box-shadow: inset 0 calc(.2 * var(--u)) 0 rgba(255,255,255,.35), inset 0 -calc(.3 * var(--u)) 0 rgba(0,0,0,.25);
+  color: #fff;
+  cursor: pointer;
+}
+.hab:focus-visible { outline: calc(.2 * var(--u)) solid var(--ouro); outline-offset: calc(.2 * var(--u)); }
+.hab__icone { width: 58%; height: 58%; fill: currentColor; filter: drop-shadow(0 calc(.12 * var(--u)) 0 rgba(0,0,0,.45)); }
+
+.hab__tecla {                         /* número da tecla no canto */
+  position: absolute; left: calc(.28 * var(--u)); top: calc(.2 * var(--u));
+  font: 800 calc(.95 * var(--u))/1 var(--fonte-num);
+  text-shadow: 0 calc(.1 * var(--u)) 0 #000;
+}
+
+/* camada escura que "gira" durante a recarga */
+.hab__recarga {
+  position: absolute; inset: 0;
+  border-radius: calc(.25 * var(--u));
+  background: conic-gradient(rgba(4,10,26,.78) calc(var(--cd, 0) * 360deg), transparent 0);
+  pointer-events: none;
+}
+.hab__tempo {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font: 800 calc(1.5 * var(--u))/1 var(--fonte-num);
+  text-shadow: 0 calc(.12 * var(--u)) calc(.2 * var(--u)) #000;
+  pointer-events: none;
+}
+
+/* estado: recarregando (o ícone apaga para o número aparecer) */
+.hab.is-recarga .hab__icone { opacity: .3; }
+.hab.is-ativa .hab__recarga,
+.hab.is-ativa .hab__tempo { opacity: 0; }   /* deixa o brilho aparecer limpo */
+
+/* estado: bloqueada */
+.hab__cadeado { display: none; }
+.hab.is-bloqueada {
+  background: linear-gradient(180deg, #3A4352, #232A35);
+  border-color: #11151C;
+  cursor: not-allowed;
+}
+.hab.is-bloqueada .hab__icone { opacity: .18; }
+.hab.is-bloqueada .hab__cadeado {
+  position: absolute; inset: 0;
+  display: grid; place-content: center; justify-items: center; gap: calc(.15 * var(--u));
+  color: #C9D2E0;
+  font: 800 calc(.8 * var(--u))/1 var(--fonte-num);
+}
+.hab__cadeado svg { width: calc(1.4 * var(--u)); height: calc(1.4 * var(--u)); fill: currentColor; }
+
+/* estado: usando (o brilho) */
+.hab.is-ativa { animation: brilho .6s ease-out; }
+.hab.is-ativa::after {                /* onda de choque saindo do quadrado */
+  content: ""; position: absolute; inset: 0;
+  border-radius: inherit;
+  border: calc(.25 * var(--u)) solid var(--azul-brilho);
+  animation: onda .6s ease-out forwards;
+}
+.habilidades li:has(.is-ativa)::before { /* halo atrás do quadrado */
+  content: ""; position: absolute; inset: -60%;
+  background: radial-gradient(circle, rgba(143,211,255,.85), rgba(31,124,255,0) 62%);
+  animation: explodir .6s ease-out forwards;
+  pointer-events: none;
+}
+
+/* estado: tentou usar e não pôde */
+.hab.is-negada { animation: tremer .3s linear; }
+
+/* estado: acabou de ser liberada */
+.hab.is-nova { animation: liberar 1.1s ease-out; }
+
+/* nome da habilidade subindo acima do quadrado */
+.flutuante {
+  position: absolute; left: 50%; bottom: 190%;
+  translate: -50% 0;
+  white-space: nowrap;
+  font: 800 calc(1.05 * var(--u))/1 var(--fonte-num);
+  color: var(--azul-brilho);
+  text-shadow: 0 calc(.12 * var(--u)) 0 #000, 0 0 calc(.6 * var(--u)) var(--azul);
+  animation: subir .9s ease-out forwards;
+  pointer-events: none;
+}
+
+/* ===================== 5. MENSAGENS E SOBREPOSIÇÕES ===================== */
+.aviso {
+  position: absolute; left: 50%; top: 6%;
+  translate: -50% 0;
+  padding: calc(.7 * var(--u)) calc(1.8 * var(--u));
+  border-radius: calc(.5 * var(--u));
+  background: rgba(15,11,9,.82);
+  border: calc(.15 * var(--u)) solid var(--ouro);
+  font: 900 calc(1.6 * var(--u))/1.1 var(--fonte-nome);
+  color: var(--ouro);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+}
+.aviso.is-visivel { animation: aviso 1.8s ease-out forwards; }
+.aviso.is-erro { border-color: #E2262F; color: #FFB4B4; }
+
+.vinheta {
+  position: absolute; inset: 0;
+  box-shadow: inset 0 0 calc(8 * var(--u)) calc(2 * var(--u)) rgba(200,20,30,.75);
+  opacity: 0;
+  pointer-events: none;
+}
+.vinheta.is-dano { animation: piscar-dano .45s ease-out; }
+
+.foco {
+  position: absolute; right: calc(1.5 * var(--u)); top: calc(1.5 * var(--u));
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--ouro);
+  border-radius: 6px;
+  background: rgba(15,11,9,.85);
+  color: var(--texto);
+  font: 600 14px/1.2 var(--fonte-num);
+  cursor: pointer;
+}
+.foco[hidden] { display: none; }
+
+.derrota {
+  position: absolute; inset: 0;
+  display: grid; place-content: center; text-align: center; gap: calc(.6 * var(--u));
+  background: rgba(20,4,6,.78);
+  font-size: clamp(13px, calc(1.6 * var(--u)), 22px);
+}
+.derrota[hidden] { display: none; }
+.derrota p { margin: 0; }
+.derrota__titulo { font: 900 clamp(28px, calc(6 * var(--u)), 84px)/1 var(--fonte-nome); color: #FF4A4A; }
+
+/* ===================== 6. PAINEL DE TESTE ===================== */
+.controles {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+  width: min(100%, calc((100svh - 190px) * 16 / 9));
+  min-width: min(100%, 320px);
+  margin: 14px auto 0;
+}
+.legenda {
+  display: flex; flex-wrap: wrap; gap: 6px 18px;
+  margin: 0; padding: 0; list-style: none;
+  color: var(--texto-suave); font-size: 14px;
+}
+kbd {
+  display: inline-block; min-width: 24px; margin-right: 3px; padding: 1px 6px;
+  border: 1px solid #5B5047; border-bottom-width: 3px; border-radius: 4px;
+  background: #241E1A; color: var(--texto);
+  font: 700 13px/1.4 var(--fonte-num); text-align: center;
+}
+.botoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.botoes button {
+  min-height: 44px; padding: 0 16px;
+  border: 1px solid #5B5047; border-radius: 6px;
+  background: #241E1A; color: var(--texto);
+  font: 600 15px/1 var(--fonte-num);
+  cursor: pointer;
+}
+.botoes button:hover { border-color: var(--ouro); }
+.botoes button:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+
+/* ===================== 7. ANIMAÇÕES ===================== */
+@keyframes brilho {
+  0%   { transform: scale(1);    filter: brightness(1); }
+  20%  { transform: scale(1.14); filter: brightness(1.9);
+         box-shadow: 0 0 calc(1.4 * var(--u)) calc(.5 * var(--u)) var(--azul-brilho), 0 0 calc(3 * var(--u)) calc(1 * var(--u)) var(--azul); }
+  100% { transform: scale(1);    filter: brightness(1); }
+}
+@keyframes onda     { from { transform: scale(1); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+@keyframes explodir { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+@keyframes subir    { 0% { opacity: 0; transform: translateY(calc(.6 * var(--u))); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-calc(2.4 * var(--u))); } }
+@keyframes tremer   { 0%,100% { translate: 0 0; } 25% { translate: -calc(.35 * var(--u)) 0; } 50% { translate: calc(.35 * var(--u)) 0; } 75% { translate: -calc(.2 * var(--u)) 0; } }
+@keyframes girar-dado { from { transform: rotate(-360deg) scale(.6); } to { transform: rotate(0) scale(1); } }
+@keyframes liberar {
+  0%   { filter: brightness(3) saturate(0); transform: scale(1.25); }
+  100% { filter: none; transform: scale(1); }
+}
+@keyframes pulso-vida { 50% { box-shadow: 0 0 0 calc(.3 * var(--u)) #FF5A5A, 0 0 0 calc(.55 * var(--u)) var(--ferro-borda), 0 0 calc(2 * var(--u)) calc(.6 * var(--u)) rgba(255,40,40,.7); } }
+@keyframes piscar-dano { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes aviso { 0% { opacity: 0; translate: -50% -calc(.8 * var(--u)); } 12%, 75% { opacity: 1; translate: -50% 0; } 100% { opacity: 0; translate: -50% 0; } }
+
+/* Quem pede menos movimento no sistema: mantém o brilho, tira tremor e giro */
+@media (prefers-reduced-motion: reduce) {
+  .vida.is-tremendo, .hab.is-negada, .nivel.is-subiu svg, .vida.is-critica { animation: none; }
+  .hab.is-ativa { animation-duration: .01s; }
+}
+
+/* ===================== 8. TELAS ESTREITAS ===================== */
+@media (max-width: 600px) {
+  .topo { padding-top: 10px; }
+  .controles { flex-direction: column; align-items: stretch; }
+  .botoes button { flex: 1 1 40%; }
+}

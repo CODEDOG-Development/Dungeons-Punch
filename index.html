@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HUD de fase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Rubik:wght@600;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="topo">
+    <h1>Dungeons &amp; Punchs</h1>
+    <p>Protótipo de HUD &middot; fase de teste</p>
+  </header>
+
+  <main>
+    <!-- ============ PALCO: a tela do jogo em 16:9 ============ -->
+    <section class="palco" id="palco" tabindex="0" aria-label="Tela da fase">
+
+      <!-- Flash vermelho nas bordas quando o jogador leva dano -->
+      <div class="vinheta" id="vinheta" aria-hidden="true"></div>
+
+      <!-- HUD do jogador (canto inferior esquerdo) -->
+      <div class="hud">
+
+        <!-- Vida: círculo vermelho que esvazia -->
+        <div class="vida" id="vida" role="meter" aria-label="Vida"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+          <div class="vida__liquido" id="vidaLiquido"></div>
+          <div class="vida__brilho"></div>
+          <span class="vida__texto" id="vidaTexto">100</span>
+        </div>
+
+        <!-- Nível: dado d20 amarelo -->
+        <div class="nivel" id="nivel" aria-label="Nível do jogador">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="ouro" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#FFE27A"/>
+                <stop offset="1" stop-color="#E39A12"/>
+              </linearGradient>
+            </defs>
+            <polygon class="d20__corpo" points="50,4 89.8,27 89.8,73 50,96 10.2,73 10.2,27"/>
+            <polygon class="d20__face" points="50,22 76,68 24,68"/>
+            <path class="d20__aresta" d="M50,4 L50,22 M89.8,27 L50,22 M89.8,27 L76,68 M89.8,73 L76,68
+                     M50,96 L76,68 M50,96 L24,68 M10.2,73 L24,68 M10.2,27 L24,68 M10.2,27 L50,22"/>
+          </svg>
+          <span class="nivel__num" id="nivelNum">5</span>
+        </div>
+
+        <!-- Nome + barra de habilidades -->
+        <div class="hud__direita">
+          <p class="nome">Nome do personagem</p>
+          <ul class="habilidades" id="habilidades"></ul>
+        </div>
+      </div>
+
+      <!-- Mensagens rápidas (nível, habilidade bloqueada etc.) -->
+      <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+      <!-- Dica quando a página não está com o foco do teclado -->
+      <button class="foco" id="foco" type="button">Clique aqui para usar o teclado</button>
+
+      <!-- Tela de derrota -->
+      <div class="derrota" id="derrota" hidden>
+        <p class="derrota__titulo">Você caiu</p>
+        <p>Pressione <kbd>R</kbd> para voltar à taverna</p>
+      </div>
+    </section>
+
+    <!-- ============ PAINEL DE TESTE (fora do jogo) ============ -->
+    <section class="controles" aria-label="Controles de teste">
+      <ul class="legenda">
+        <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> usar habilidade</li>
+        <li><kbd>L</kbd> subir de nível</li>
+        <li><kbd>D</kbd> levar dano</li>
+        <li><kbd>H</kbd> curar</li>
+        <li><kbd>R</kbd> reiniciar</li>
+      </ul>
+      <div class="botoes">
+        <button type="button" data-acao="nivel">Subir nível</button>
+        <button type="button" data-acao="dano">Dano</button>
+        <button type="button" data-acao="curar">Curar</button>
+        <button type="button" data-acao="reiniciar">Reiniciar</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/script.js" defer></script>
+</body>
+</html>
