@@ -129,7 +129,7 @@ main { padding: 0 max(3vw, 16px) 24px; }
 .nivel__num {
   position: absolute; left: 0; right: 0; top: 41%;
   text-align: center;
-  font: 800 calc(1.45 * var(--u))/1 var(--fonte-num);
+  font: 800 calc(1.25 * var(--u))/1 var(--fonte-num);
   color: #3A2405;
 }
 .nivel.is-subiu svg { animation: girar-dado .7s cubic-bezier(.2,.8,.2,1); }
@@ -263,6 +263,7 @@ main { padding: 0 max(3vw, 16px) 24px; }
 /* ===================== 5. MENSAGENS E SOBREPOSIÇÕES ===================== */
 .aviso {
   position: absolute; left: 50%; top: 6%;
+  width: max-content; max-width: 86%;
   translate: -50% 0;
   padding: calc(.7 * var(--u)) calc(1.8 * var(--u));
   border-radius: calc(.5 * var(--u));

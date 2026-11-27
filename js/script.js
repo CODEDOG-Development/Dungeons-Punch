@@ -3,14 +3,15 @@
   // ===================== 1. DADOS DO JOGO =====================
   // Para trocar nome, tempo de recarga, nível ou ícone, mude só aqui.
   const NIVEL_INICIAL = 5;
-  const NIVEL_MAXIMO = 20;   // é um d20 :)
+  const PASSO_NIVEL = 5;     // cada subida de nível soma 5: 5 → 10 → 15
+  const NIVEL_MAXIMO = 15;
   const VIDA_MAXIMA = 100;
 
   const HABILIDADES = [
     { nome: 'Golpe Sísmico', recarga: 3,  nivel: 5, icone: 'M12 2l2.4 6.2L21 9l-5 4.3L17.6 20 12 16.6 6.4 20 8 13.3 3 9l6.6-.8z' },
-    { nome: 'Investida',     recarga: 5,  nivel: 6, icone: 'M4 5l7 7-7 7V5zm8 0l7 7-7 7V5z' },
-    { nome: 'Escudo Arcano', recarga: 8,  nivel: 7, icone: 'M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z' },
-    { nome: 'Tempestade',    recarga: 12, nivel: 8, icone: 'M13 2L4 14h6l-1 8 9-12h-6l1-8z' }
+    { nome: 'Investida',     recarga: 5,  nivel: 10, icone: 'M4 5l7 7-7 7V5zm8 0l7 7-7 7V5z' },
+    { nome: 'Escudo Arcano', recarga: 8,  nivel: 15, icone: 'M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3z' },
+    { nome: 'Tempestade',    recarga: 12, nivel: 15, icone: 'M13 2L4 14h6l-1 8 9-12h-6l1-8z' }
   ];
 
   const ICONE_CADEADO = 'M7 10V7a5 5 0 0110 0v3h1a1 1 0 011 1v10a1 1 0 01-1 1H6a1 1 0 01-1-1V11a1 1 0 011-1h1zm2 0h6V7a3 3 0 00-6 0v3z';
@@ -153,16 +154,23 @@
       mostrarAviso('Nível máximo!');
       return;
     }
-    estado.nivel++;
+    estado.nivel = Math.min(NIVEL_MAXIMO, estado.nivel + PASSO_NIVEL);
     atualizarNivel();
     atualizarBloqueios();
     reanimar(nivel, 'is-subiu');
 
-    // Alguma habilidade foi liberada exatamente neste nível?
-    const nova = HABILIDADES.findIndex(hab => hab.nivel === estado.nivel);
-    if (nova >= 0) {
-      reanimar(botao(nova), 'is-nova');
-      mostrarAviso(`Nova habilidade: ${HABILIDADES[nova].nome}`);
+    // Quais habilidades foram liberadas exatamente neste nível? (pode ser mais de uma)
+    const novas = HABILIDADES
+      .map((hab, i) => i)
+      .filter(i => HABILIDADES[i].nivel === estado.nivel);
+
+    novas.forEach(i => reanimar(botao(i), 'is-nova'));
+
+    if (novas.length === 1) {
+      mostrarAviso(`Nível ${estado.nivel} · Nova habilidade: ${HABILIDADES[novas[0]].nome}`);
+    } else if (novas.length > 1) {
+      const nomes = novas.map(i => HABILIDADES[i].nome).join(' e ');
+      mostrarAviso(`Nível ${estado.nivel} · Novas habilidades: ${nomes}`);
     } else {
       mostrarAviso(`Nível ${estado.nivel}`);
     }
