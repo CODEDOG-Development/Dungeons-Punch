@@ -11,13 +11,8 @@
 </head>
 <body>
 
-  <header class="topo">
-    <h1>Dungeons &amp; Punchs</h1>
-    <p>Protótipo de HUD &middot; fase de teste</p>
-  </header>
-
   <main>
-    <!-- ============ PALCO: a tela do jogo em 16:9 ============ -->
+    <!-- ============ PALCO: a tela do jogo ocupa a janela inteira ============ -->
     <section class="palco" id="palco" tabindex="0" aria-label="Tela da fase">
 
       <!-- Flash vermelho nas bordas quando o jogador leva dano -->
@@ -64,6 +59,32 @@
       <!-- Dica quando a página não está com o foco do teclado -->
       <button class="foco" id="foco" type="button">Clique aqui para usar o teclado</button>
 
+      <!-- Painel de teste (por cima da tela, pode ser escondido) -->
+      <aside class="painel" id="painel" aria-label="Controles de teste">
+        <div class="painel__topo">
+          <h1 class="painel__titulo">Dungeons &amp; Punchs <span>protótipo de HUD</span></h1>
+          <button type="button" class="painel__alternar" id="alternarPainel" aria-expanded="true" aria-controls="painelCorpo">Ocultar</button>
+        </div>
+        <div class="painel__corpo" id="painelCorpo">
+          <ul class="legenda">
+            <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> habilidades</li>
+            <li><kbd>L</kbd> subir nível</li>
+            <li><kbd>D</kbd> dano</li>
+            <li><kbd>H</kbd> curar</li>
+            <li><kbd>R</kbd> reiniciar</li>
+            <li><kbd>P</kbd> painel</li>
+            <li><kbd>F</kbd> tela cheia</li>
+          </ul>
+          <div class="botoes">
+            <button type="button" data-acao="nivel">Subir nível</button>
+            <button type="button" data-acao="dano">Dano</button>
+            <button type="button" data-acao="curar">Curar</button>
+            <button type="button" data-acao="reiniciar">Reiniciar</button>
+            <button type="button" data-acao="telaCheia">Tela cheia</button>
+          </div>
+        </div>
+      </aside>
+
       <!-- Tela de derrota -->
       <div class="derrota" id="derrota" hidden>
         <p class="derrota__titulo">Você caiu</p>
@@ -71,22 +92,6 @@
       </div>
     </section>
 
-    <!-- ============ PAINEL DE TESTE (fora do jogo) ============ -->
-    <section class="controles" aria-label="Controles de teste">
-      <ul class="legenda">
-        <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> usar habilidade</li>
-        <li><kbd>L</kbd> subir de nível</li>
-        <li><kbd>D</kbd> levar dano</li>
-        <li><kbd>H</kbd> curar</li>
-        <li><kbd>R</kbd> reiniciar</li>
-      </ul>
-      <div class="botoes">
-        <button type="button" data-acao="nivel">Subir nível</button>
-        <button type="button" data-acao="dano">Dano</button>
-        <button type="button" data-acao="curar">Curar</button>
-        <button type="button" data-acao="reiniciar">Reiniciar</button>
-      </div>
-    </section>
   </main>
 
   <script src="js/script.js" defer></script>

@@ -4,7 +4,7 @@
   PICTURE : a própria tela da fase (fundo da taverna) com o HUD no canto inferior esquerdo.
   COLOUR  : vermelho-sangue (vida), ouro (nível), azul arcano (habilidades) sobre ferro escuro.
   TYPE    : Cinzel para o nome (gravado em pedra), Rubik para números (leitura rápida).
-  LAYOUT  : palco 16:9 que escala inteiro; tudo do HUD medido em cqw (% da largura do palco).
+  LAYOUT  : a tela do jogo ocupa a janela inteira; o HUD é medido em --u (% da tela) e cresce junto.
 */
 
 /* ===================== 1. VARIÁVEIS ===================== */
@@ -38,37 +38,25 @@ body {
   overflow-x: clip;
 }
 
-/* ===================== 2. TOPO E PÁGINA ===================== */
-.topo {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px;
-  padding: 14px max(3vw, 16px) 10px;
-}
-.topo h1 { margin: 0; font: 900 clamp(20px, 2.4vw, 28px)/1.05 var(--fonte-nome); }
-.topo p  { margin: 0; color: var(--texto-suave); font-size: 14px; }
+/* ===================== 2. PÁGINA ===================== */
+html, body { height: 100%; }
+body { overflow: hidden; }          /* a tela do jogo é a página inteira: sem rolagem */
+main { height: 100%; }
 
-main { padding: 0 max(3vw, 16px) 24px; }
-
-/* ===================== 3. PALCO 16:9 ===================== */
+/* ===================== 3. PALCO (TELA INTEIRA) ===================== */
 .palco {
-  position: relative;
-  /* cabe inteiro na tela: limita pela largura OU pela altura disponível */
-  width: min(100%, calc((100svh - 190px) * 16 / 9));
-  min-width: min(100%, 320px);
-  aspect-ratio: 16 / 9;
-  margin-inline: auto;
-  background: #2a2420 url("../img/fundo.jpg") center / cover no-repeat;
-  border-radius: 8px;
+  position: fixed; inset: 0;        /* ocupa a janela toda */
+  background: #2a2420 url("../img/fundo.jpg") center / cover no-repeat;  /* cover = preenche sem deformar */
   overflow: hidden;
-  container-type: inline-size;   /* libera a unidade cqw para os filhos */
+  container-type: size;             /* libera cqw (largura) e cqh (altura) para os filhos */
   outline: none;
-  box-shadow: 0 0 0 1px #000, 0 18px 50px rgba(0,0,0,.55);
 }
-.palco:focus-visible { box-shadow: 0 0 0 3px var(--ouro), 0 18px 50px rgba(0,0,0,.55); }
 
 /* ===================== 4. HUD ===================== */
-/* --u é a "régua" do HUD: 1% da largura do palco. Em palco pequeno, o HUD cresce. */
-.palco > * { --u: 1cqw; }
-@container (max-width: 640px) { .palco > * { --u: 1.7cqw; } }
+/* --u é a "régua" do HUD. Usa o MENOR entre largura e altura da tela,
+   para o HUD não estourar numa janela larga e baixa (ou estreita e alta). */
+.palco > * { --u: min(1.25cqw, 2.2cqh); }
+@container (max-width: 700px) { .palco > * { --u: min(2cqw, 2.2cqh); } }
 
 .hud {
   position: absolute;
@@ -287,7 +275,7 @@ main { padding: 0 max(3vw, 16px) 24px; }
 .vinheta.is-dano { animation: piscar-dano .45s ease-out; }
 
 .foco {
-  position: absolute; right: calc(1.5 * var(--u)); top: calc(1.5 * var(--u));
+  position: absolute; left: 50%; bottom: 16px; translate: -50% 0;
   min-height: 44px;
   padding: 8px 14px;
   border: 1px solid var(--ouro);
@@ -310,16 +298,35 @@ main { padding: 0 max(3vw, 16px) 24px; }
 .derrota__titulo { font: 900 clamp(28px, calc(6 * var(--u)), 84px)/1 var(--fonte-nome); color: #FF4A4A; }
 
 /* ===================== 6. PAINEL DE TESTE ===================== */
-.controles {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
-  width: min(100%, calc((100svh - 190px) * 16 / 9));
-  min-width: min(100%, 320px);
-  margin: 14px auto 0;
+.painel {
+  position: absolute; top: 16px; right: 16px;
+  width: min(360px, calc(100% - 32px));
+  padding: 12px 14px;
+  border: 1px solid #4A3F36;
+  border-radius: 10px;
+  background: rgba(15,11,9,.86);
+  backdrop-filter: blur(4px);
 }
+.painel__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.painel__titulo { margin: 0; font: 900 18px/1.1 var(--fonte-nome); }
+.painel__titulo span { display: block; margin-top: 3px; font: 600 13px/1.2 var(--fonte-num); color: var(--texto-suave); }
+.painel__alternar {
+  flex: none; min-height: 36px; padding: 0 12px;
+  border: 1px solid #5B5047; border-radius: 6px;
+  background: #241E1A; color: var(--texto);
+  font: 600 13px/1 var(--fonte-num); cursor: pointer;
+}
+.painel__alternar:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+.painel__corpo { display: grid; gap: 12px; margin-top: 12px; }
+.painel__corpo[hidden] { display: none; }
+.painel.is-fechado { width: auto; padding: 8px 10px; }
+.painel.is-fechado .painel__titulo span { display: none; }
+.painel.is-fechado .painel__titulo { font-size: 14px; }
+
 .legenda {
-  display: flex; flex-wrap: wrap; gap: 6px 18px;
+  display: flex; flex-wrap: wrap; gap: 6px 14px;
   margin: 0; padding: 0; list-style: none;
-  color: var(--texto-suave); font-size: 14px;
+  color: var(--texto-suave); font-size: 13px;
 }
 kbd {
   display: inline-block; min-width: 24px; margin-right: 3px; padding: 1px 6px;
@@ -329,7 +336,8 @@ kbd {
 }
 .botoes { display: flex; flex-wrap: wrap; gap: 8px; }
 .botoes button {
-  min-height: 44px; padding: 0 16px;
+  flex: 1 1 auto;
+  min-height: 44px; padding: 0 14px;
   border: 1px solid #5B5047; border-radius: 6px;
   background: #241E1A; color: var(--texto);
   font: 600 15px/1 var(--fonte-num);
@@ -366,7 +374,6 @@ kbd {
 
 /* ===================== 8. TELAS ESTREITAS ===================== */
 @media (max-width: 600px) {
-  .topo { padding-top: 10px; }
-  .controles { flex-direction: column; align-items: stretch; }
+  .painel { top: 10px; right: 10px; width: calc(100% - 20px); }
   .botoes button { flex: 1 1 40%; }
 }

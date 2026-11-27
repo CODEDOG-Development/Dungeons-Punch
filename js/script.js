@@ -35,6 +35,9 @@
   const vinheta     = document.getElementById('vinheta');
   const derrota     = document.getElementById('derrota');
   const foco        = document.getElementById('foco');
+  const painel      = document.getElementById('painel');
+  const painelCorpo = document.getElementById('painelCorpo');
+  const alternar    = document.getElementById('alternarPainel');
 
   // ===================== 3. DESENHAR NA TELA =====================
   function montarHabilidades() {
@@ -191,6 +194,25 @@
     atualizarVida();
   }
 
+  // Mostra ou esconde o painel de teste
+  function alternarPainel() {
+    const vaiFechar = !painelCorpo.hidden;
+    painelCorpo.hidden = vaiFechar;
+    painel.classList.toggle('is-fechado', vaiFechar);
+    alternar.textContent = vaiFechar ? 'Controles' : 'Ocultar';
+    alternar.setAttribute('aria-expanded', String(!vaiFechar));
+  }
+
+  // Entra ou sai da tela cheia (o navegador pode recusar: por isso o catch)
+  function alternarTelaCheia() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    } else {
+      document.documentElement.requestFullscreen()
+        .catch(() => mostrarAviso('O navegador bloqueou a tela cheia', true));
+    }
+  }
+
   function reiniciar() {
     estado.nivel = NIVEL_INICIAL;
     estado.vida = VIDA_MAXIMA;
@@ -223,6 +245,10 @@
       curar(20);
     } else if (e.code === 'KeyR') {
       reiniciar();
+    } else if (e.code === 'KeyP') {
+      alternarPainel();
+    } else if (e.code === 'KeyF') {
+      alternarTelaCheia();
     }
   });
 
@@ -237,7 +263,8 @@
     nivel: subirNivel,
     dano: () => receberDano(15),
     curar: () => curar(20),
-    reiniciar: reiniciar
+    reiniciar: reiniciar,
+    telaCheia: alternarTelaCheia
   };
   document.querySelector('.botoes').addEventListener('click', (e) => {
     const acao = e.target.closest('button')?.dataset.acao;
@@ -249,6 +276,7 @@
   function atualizarDicaFoco() {
     foco.hidden = document.hasFocus();
   }
+  alternar.addEventListener('click', alternarPainel);
   foco.addEventListener('click', () => palco.focus());
   palco.addEventListener('pointerdown', () => palco.focus());
   window.addEventListener('focus', atualizarDicaFoco);
